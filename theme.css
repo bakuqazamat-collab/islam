@@ -1,0 +1,12 @@
+/* Цвета приложения. Каждая тема меняет только эти переменные. */
+:root{--bg1:#12573d;--bg2:#083424;--bg3:#041a13;--c1:#176948;--c2:#0a3a28;--glow:#1f8a5f;--g1:#e6c874;--g2:#f0d78c;--g3:#c9a448;--ink:#12301f;--text:#f3efe0;--dim:#b9cbbd;--ok:#a9e3c0;--tone:#0f4a34;--tone2:#176948;--card:#ffffff10;
+--line:color-mix(in srgb,var(--g1) 24%,transparent);--sel:color-mix(in srgb,var(--g1) 16%,transparent);--r:18px;color-scheme:dark;
+--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='none' stroke='%23e6c874' stroke-opacity='.09' stroke-width='1.2'%3E%3Crect x='26' y='26' width='44' height='44'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E")}
+[data-theme=medina]{--bg1:#1d4a86;--bg2:#0c2447;--bg3:#050f21;--c1:#23589c;--c2:#10305c;--glow:#3b7fd0;--dim:#b6c6de;--ink:#0c2447;--tone:#123a70;--tone2:#23589c}
+[data-theme=kaaba]{--bg1:#2b2618;--bg2:#131210;--bg3:#050505;--c1:#3a321c;--c2:#1b1811;--glow:#8a6a22;--dim:#c4bda8;--ink:#1b1608;--tone:#4d3c10;--tone2:#75591a}
+[data-theme=garnet]{--bg1:#7a2338;--bg2:#430f1e;--bg3:#1f060d;--c1:#8a2c43;--c2:#4f1424;--glow:#b8405e;--dim:#e0bcc4;--ink:#430f1e;--tone:#6b1a2f;--tone2:#8a2c43}
+[data-theme=violet]{--bg1:#4b3382;--bg2:#261748;--bg3:#110922;--c1:#5b409b;--c2:#301e59;--glow:#8260cf;--dim:#cbbfe4;--ink:#261748;--tone:#3e2873;--tone2:#5b409b}
+[data-theme=light]{--bg1:#fffdf6;--bg2:#f5eeda;--bg3:#e9dfc3;--c1:#ffffff;--c2:#f3ead0;--glow:#ffffff;--g1:#a8812a;--g2:#80600f;--g3:#a67c1c;--ink:#ffffff;--text:#24352b;--dim:#5a6a5f;--ok:#1d6b45;--card:#ffffffb8;color-scheme:light}
+[data-pattern=none]{--pat:none}
+[data-pattern=net]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104'%3E%3Cpath d='M30 0l30 17v35L30 69 0 52V17zM30 69v35M0 52v0M30 104L0 87M30 104l30-17' fill='none' stroke='%23e6c874' stroke-opacity='.1' stroke-width='1.2'/%3E%3C/svg%3E")}
+[data-shape=strict]{--r:5px}

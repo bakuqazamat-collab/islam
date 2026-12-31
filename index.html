@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12573d">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ислам">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Ислам</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="deen.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top"><img src="icon-192.png" alt=""><h1 id="title">Ислам</h1></header>
+<main><section id="namaz"></section><section id="qibla" hidden></section><section id="iman" hidden></section><section id="more" hidden></section></main>
+<nav id="tabs">
+<button data-tab="namaz"><i>🕌</i>Намаз</button><button data-tab="qibla"><i>🧭</i>Кибла</button><button data-tab="iman"><i>🔋</i>Иман</button><button data-tab="deen"><i>📖</i>Уроки</button><button data-tab="names"><i>✨</i>99 имён</button><button data-tab="more"><i>⚙️</i>Ещё</button>
+</nav>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+<script src="deen.js"></script>
+<script src="speak.js"></script>
+<script src="namaz.js"></script>
+<script src="wmm.js"></script>
+<script src="qibla.js"></script>
+<script src="iman.js"></script>
+<script>start();</script>
+</body>
+</html>
