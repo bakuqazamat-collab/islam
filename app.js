@@ -7,7 +7,7 @@ let toastTimer = 0;
 function toast(text, bad) {
   const t = $('#toast');
   t.textContent = text; t.className = bad ? 'bad' : ''; t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 7000 : 3500);
 }
 
 const files = {};
@@ -105,7 +105,7 @@ Object.assign(ACT, {
 // ---------- вкладки ----------
 const TITLES = {namaz: 'Время намаза', qibla: 'Найти киблу', iman: 'Зарядка имана', more: 'Настройки'};
 async function showTab(name) {
-  document.documentElement.dataset.tab = name;
+
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   for (const k in TITLES) $('#' + k).hidden = name !== k;
   if (name !== 'iman') $('#iman').innerHTML = ''; // видео не играет за спиной
@@ -123,7 +123,7 @@ async function showTab(name) {
   scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
-  const tab = e.target.closest('[data-tab]');
+  const tab = e.target.closest('#tabs [data-tab]');
   if (tab) return showTab(tab.dataset.tab).catch(() => toast('Не открылось. Проверь интернет.', true));
   const b = e.target.closest('[data-act]');
   if (b && ACT[b.dataset.act]) Promise.resolve(ACT[b.dataset.act](b.dataset.id)).catch(() => {});
@@ -131,5 +131,8 @@ document.addEventListener('click', e => {
 function start() {
   showTab('namaz');
   json('data/lessons.json').catch(() => {}); // уроки заранее, чтобы вкладка открывалась сразу
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!('serviceWorker' in navigator)) return;
+  // вышла новая версия: страница сама обновится один раз (но не посреди звука или видео)
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!player.key && !$('#iman iframe')) location.reload(); }, {once: true});
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }

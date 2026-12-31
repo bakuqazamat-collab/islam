@@ -373,7 +373,7 @@ Script.complete();
   window.nzPlace = place;
   // координаты остаются на телефоне; ~1 км точности хватает и для намаза, и для киблы
   window.nzLocate = () => new Promise((ok, no) => {
-    const fail = () => { toast('Место не определилось. Разреши геолокацию или выбери город.', true); no(new Error('нет места')); };
+    const fail = e => { toast(e?.code === 1 ? 'Телефон не дал доступ к месту. Настройки → Конфиденциальность → Геолокация → твой браузер → «При использовании». Или выбери город из списка.' : 'Место не определилось. Попробуй ещё раз или выбери город из списка.', true); no(new Error('нет места')); };
     if (!navigator.geolocation) return fail();
     navigator.geolocation.getCurrentPosition(async p => {
       const a = +p.coords.latitude.toFixed(2), b = +p.coords.longitude.toFixed(2);
