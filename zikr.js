@@ -53,8 +53,8 @@ function zikrHtml(fresh) {
   return `<div class="zpick">${ZIKR.map(x => `<button class="${x.id === z.id ? 'on' : ''}" data-act="zPick" data-id="${x.id}" aria-label="${x.t}">${x.i}</button>`).join('')}</div>
   <div id="zscene">${zScene(z, all, fresh)}</div>
   <p class="hint zcount"><span>${z.unit}: <b>${all * (z.id === 'trees' ? 4 : 1)}</b></span><span>Сегодня: <b>${zk.day === dayStr() ? zk.today : 0}</b></span></p>
-  <button class="ztap${done ? ' done' : ''}" data-act="zTap"><em dir="rtl" lang="ar">${z.ar}</em><strong>${zk.n}<small> / ${zk.goal}</small></strong><span>${done ? '✓ готово, нажми ещё раз' : 'Скажи и нажми'}</span></button>
-  <div class="zinfo"><b>${z.t}</b><p>${z.m}</p><p class="reward">${z.i} <span>${z.h}</span></p><small>${z.src}</small></div>
+  <button class="ztap${done ? ' done' : ''}" data-act="zTap"><em dir="rtl" lang="ar">${z.ar}</em><b>${z.t}</b><q>${z.m}</q><strong>${zk.n}<small> / ${zk.goal}</small></strong><span>${done ? '✓ готово, нажми ещё раз' : 'Скажи и нажми'}</span></button>
+  <div class="zinfo"><p class="reward">${z.i} <span>${z.h}</span></p><small>${z.src}</small></div>
   <div class="chips">${[33, 99, 100].map(g => `<button class="${zk.goal === g ? 'on' : ''}" data-act="zGoal" data-id="${g}">${g}</button>`).join('')}<input id="zown" type="number" min="1" max="100000" inputmode="numeric" placeholder="своё" aria-label="Своя цель" value="${[33, 99, 100].includes(zk.goal) ? '' : zk.goal}"></div>
   <div class="row"><button data-act="zMinus">− 1</button><button data-act="zReset">↺ Сначала</button></div>
   <p class="hint">Картинки только напоминают о хадисе. Настоящую награду знает и даёт один Аллах.</p>`;
