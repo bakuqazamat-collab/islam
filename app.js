@@ -118,6 +118,7 @@ document.addEventListener('click', e => {
 async function start() {
   await langStart().catch(() => {});
   showTab('namaz');
+  setTimeout(tenMore, 3000); // не мешаем открытию
   json('data/lessons.json').catch(() => {}); // уроки заранее, чтобы вкладка открывалась сразу
   if (!('serviceWorker' in navigator)) return;
   // вышла новая версия: страница сама обновится один раз (но не посреди звука или видео)
