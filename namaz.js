@@ -36,13 +36,10 @@ function nzTimes(lat, lng, tz, date) {
   const METHODS = [ // название, угол фаджра, угол иша, либо иша через N минут после магриба
     ['Всемирная исламская лига', 18, 17, 0], ['Карачи', 18, 18, 0], ['Умм аль-Кура (Мекка)', 18.5, 0, 90], ['Египет', 19.5, 17.5, 0], ['Северная Америка (ISNA)', 15, 15, 0], ['Россия, 16° и 15°', 16, 15, 0]];
   const NAMES = [['fajr', 'Фаджр'], ['sunrise', 'Восход'], ['dhuhr', 'Зухр'], ['asr', 'Аср'], ['maghrib', 'Магриб'], ['isha', 'Иша']];
-  const DHIKR = ['СубханАллах', 'Альхамдулиллях', 'Аллаху акбар', 'Астагфируллах', 'Ля иляха илля-Ллах', 'Салават'];
-  const GOALS = [33, 99, 100];
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   let S = Object.assign({place: ['Баку', 40.41, 49.87, 'Asia/Baku'], method: 0, shadow: 2, adj: {}}, get('nzSet2', {}));
   let CITIES = [], picking = false, found = [], askTimer = 0, asked = '';
-  let T = Object.assign({n: 0, goal: 33, dhikr: 0, rounds: 0, day: '', total: 0}, get('nzTasbih', {}));
   let root = null, timer = 0;
 
   const css = document.createElement('style');
@@ -58,10 +55,6 @@ function nzTimes(lat, lng, tz, date) {
   #nzroot .nz-row b{font-size:22px;font-variant-numeric:tabular-nums}
   #nzroot .nz-row small{color:var(--dim);font-size:12px}
   #nzroot .nz-row.on{background:var(--sel)}
-  #nzroot .nz-tap{display:block;width:min(270px,72vw);aspect-ratio:1;border-radius:50%;margin:14px auto;font-size:76px;font-weight:900;border:6px solid var(--g2);background:radial-gradient(circle at 50% 35%,var(--c1),var(--bg3));color:var(--text);touch-action:manipulation;user-select:none;-webkit-user-select:none;font-variant-numeric:tabular-nums}
-  #nzroot .nz-tap:active{transform:scale(.97)}
-  #nzroot .nz-tap small{display:block;font-size:16px;font-weight:600;color:var(--g2)}
-  #nzroot .nz-tap.done{border-color:#2fd98a}
   #nzroot .nz-note{color:var(--dim);font-size:12.5px;line-height:1.5;margin:8px 0}
   #nzroot input{width:92px;padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
   #nzroot select{padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--text);max-width:100%}
@@ -105,7 +98,7 @@ function nzTimes(lat, lng, tz, date) {
     const now_ = [...NAMES].reverse().find(([k]) => t[k] <= nowH) || NAMES[5], end = until[now_[0]];
     if (next) wait = t[next[0]] - nowH;
     else { next = NAMES[0]; wait = nzTimes(lat, lng, tz, new Date(+now + 864e5)).fajr + 24 - nowH; }
-    return `<div class="nz-next">${esc(name)}, ${now.getUTCDate()}.${String(now.getUTCMonth() + 1).padStart(2, '0')}. Дальше: ${next[1]}<b>через ${left(Math.ceil(wait * 60) * 60)}</b>${end ? `Сейчас ${now_[1]}, выходит в ${hm(t[end])}` : 'Фаджр вышел, до Зухра обязательного намаза нет'}</div>
+    return `<div class="nz-next"><span>${esc(name)}</span>, ${now.getUTCDate()}.${String(now.getUTCMonth() + 1).padStart(2, '0')}. Дальше: ${next[1]}<b>через ${left(Math.ceil(wait * 60) * 60)}</b>${end ? `Сейчас ${now_[1]}, выходит в ${hm(t[end])}` : 'Фаджр вышел, до Зухра обязательного намаза нет'}</div>
     <div class="nz-list">${NAMES.map(([k, ru]) => `<div class="nz-row${k === next[0] ? ' on' : ''}"><span>${ru}<small>${k === 'sunrise' ? 'Фаджр вышел' : 'выходит в ' + hm(t[until[k]])}</small></span><b>${hm(t[k])}</b></div>`).join('')}</div>`;
   }
 
@@ -128,23 +121,12 @@ function nzTimes(lat, lng, tz, date) {
     if (q.length < 2) return;
     askTimer = setTimeout(async () => {
       try {
-        const d = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=ru&name=' + encodeURIComponent(q)).then(r => r.json());
+        const d = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=' + LANG + '&name=' + encodeURIComponent(q)).then(r => r.json());
         if (asked !== q) return;
         for (const r of d.results || []) if (r.timezone && !found.some(c => km(c.p[1], c.p[2], r.latitude, r.longitude) < 5)) found.push({n: r.name, land: [r.admin1, r.country].filter(Boolean).join(', '), p: [r.name, r.latitude, r.longitude, r.timezone]});
         drawFound(found.length ? '' : 'Не нашёл такой город');
       } catch { if (asked === q) drawFound('Поиск по миру работает с интернетом, города из списка есть и без него'); }
     }, 300);
-  }
-
-  function tasbihHtml() {
-    const done = T.n >= T.goal;
-    return `<h2>📿 Тасбих</h2>
-    <div class="nz-bar"><select data-nzsel="dhikr">${DHIKR.map((d, i) => `<option value="${i}"${i === T.dhikr ? ' selected' : ''}>${d}</option>`).join('')}</select></div>
-    <div class="nz-bar">${GOALS.map(g => `<button class="${T.goal === g ? 'on' : ''}" data-nz="goal" data-v="${g}">${g}</button>`).join('')}
-      <input type="number" min="1" max="100000" inputmode="numeric" placeholder="своё" data-nzsel="own" value="${GOALS.includes(T.goal) ? '' : T.goal}"></div>
-    <button class="nz-tap${done ? ' done' : ''}" data-nz="tap">${T.n}<small>${done ? '✓ готово, нажми ещё раз' : 'из ' + T.goal}</small></button>
-    <div class="nz-bar"><button data-nz="minus">− 1</button><button data-nz="reset">↺ Сначала</button></div>
-    <div class="nz-note">Кругов сегодня: ${T.rounds}. Всего сегодня: ${T.total}.</div>`;
   }
 
   // Код для Scriptable: виджет с временами, тап по нему открывает тасбих. Место берётся с телефона.
@@ -326,27 +308,14 @@ Script.complete();
   }
 
   function draw() {
-    root.innerHTML = `<div class="nz-bar nz-where"><button data-nz="here">📍 Моё место</button><button data-nz="picker" class="${picking ? 'on' : ''}">🔎 Список городов</button></div>${picking ? pickHtml() : ''}<div id="nztimes">${timesHtml()}</div><div id="nztas">${tasbihHtml()}</div>${settingsHtml()}`;
+    root.innerHTML = `<div class="nz-bar nz-where"><button data-nz="here">📍 Моё место</button><button data-nz="picker" class="${picking ? 'on' : ''}">🔎 Список городов</button></div><div class="nz-bar nz-where"><button data-tab="qibla">🧭 Найти киблу</button></div>${picking ? pickHtml() : ''}<div id="nztimes">${timesHtml()}</div><div id="azan">${azanHtml()}</div>${settingsHtml()}`;
   }
-  const drawTas = () => { set('nzTasbih', T); root.querySelector('#nztas').innerHTML = tasbihHtml(); };
   const drawAll = () => { set('nzSet2', S); draw(); };
-  const newDay = () => { const d = new Date().toLocaleDateString('sv-SE'); if (T.day !== d) Object.assign(T, {day: d, total: 0, rounds: 0, n: 0}); };
-  const buzz = p => navigator.vibrate?.(p); // на айфоне вибрации из браузера нет
 
   function click(e) {
     const el = e.target.closest('[data-nz]');
     if (!el) return;
     const what = el.dataset.nz, v = el.dataset.v;
-    if (what === 'tap') {
-      newDay();
-      if (T.n >= T.goal) T.n = 0;
-      T.n++; T.total++;
-      if (T.n === T.goal) { T.rounds++; buzz([200, 100, 200]); } else buzz(15);
-      return drawTas();
-    }
-    if (what === 'minus') { if (T.n) { if (T.n === T.goal && T.rounds) T.rounds--; T.n--; if (T.total) T.total--; } return drawTas(); }
-    if (what === 'reset') { T.n = 0; return drawTas(); }
-    if (what === 'goal') { T.goal = +v; T.n = 0; return drawTas(); }
     if (what === 'picker') { picking = !picking; asked = ''; found = []; return loadCities().then(draw, () => toast('Список городов не загрузился', true)); }
     if (what === 'pick') { S.place = (el.dataset.from === 'list' ? CITIES : found)[+v].p; picking = false; drawAll(); return scrollTo(0, 0); }
     if (what === 'adj') { const [k, d] = v.split(':'); S.adj[k] = Math.max(-60, Math.min(60, (S.adj[k] || 0) + +d)); drawAll(); root.querySelector('.nz-adj').open = true; return; }
@@ -366,11 +335,15 @@ Script.complete();
   function change(e) {
     const what = e.target.dataset.nzsel, v = e.target.value;
     if (what === 'shadow' || what === 'method') { S[what] = +v; return drawAll(); }
-    if (what === 'dhikr') { T.dhikr = +v; T.n = 0; return drawTas(); }
-    if (what === 'own') { const g = Math.floor(+v); if (g >= 1 && g <= 100000) { T.goal = g; T.n = 0; drawTas(); } }
   }
 
   window.nzPlace = place;
+  window.nzMoments = day => { // намазы дня как обычные моменты времени (мс)
+    opt();
+    const [, lat, lng, tz] = place(), d = new Date(Date.now() + tz * 36e5 + day * 864e5);
+    const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - tz * 36e5, t = nzTimes(lat, lng, tz, d);
+    return Object.fromEntries(Object.entries(t).map(([k, h]) => [k, start + Math.round(h * 60) * 60000]));
+  };
   // координаты остаются на телефоне; ~1 км точности хватает и для намаза, и для киблы
   window.nzLocate = () => new Promise((ok, no) => {
     const fail = e => { toast(e?.code === 1 ? 'Телефон не дал доступ к месту. Настройки → Конфиденциальность → Геолокация → твой браузер → «При использовании». Или выбери город из списка.' : 'Место не определилось. Попробуй ещё раз или выбери город из списка.', true); no(new Error('нет места')); };
@@ -384,7 +357,6 @@ Script.complete();
     }, fail, {timeout: 15000, maximumAge: 600000});
   });
   window.namazPage = async el => {
-    newDay();
     el.innerHTML = '<div id="nzroot"></div>';
     root = el.firstChild;
     root.addEventListener('click', click);
@@ -392,7 +364,7 @@ Script.complete();
     root.addEventListener('input', e => { if (e.target.id === 'nzfind') find(e.target.value); });
     draw();
     clearInterval(timer);
-    timer = setInterval(() => { // часы обновляются сами, тасбих не трогаем
+    timer = setInterval(() => { // часы обновляются сами
       if (!root.isConnected) return clearInterval(timer);
       const box = root.querySelector('#nztimes'); if (box) box.innerHTML = timesHtml();
     }, 20000);

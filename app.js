@@ -62,14 +62,12 @@ const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stri
 const unpack = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0))));
 function moreHtml() {
   const pick = (what, list) => `<div class="chips">${list.map(([id, t, c]) => `<button class="${look[what] === id ? 'on' : ''}" data-act="look" data-id="${what}:${id}">${c ? `<span class="swatch" style="background:${c}"></span>` : ''}${t}</button>`).join('')}</div>`;
-  return `<h2>Цвет</h2>${pick('theme', THEMES)}<h2>Узор</h2>${pick('pattern', [['stars', 'Звёзды'], ['net', 'Соты'], ['none', 'Без узора']])}<h2>Форма</h2>${pick('shape', [['round', 'Мягкая'], ['strict', 'Строгая']])}
+  return `<div class="hub"><button data-tab="qibla"><i>🧭</i>Кибла</button><button data-tab="names"><i>✨</i>99 имён</button><button data-tab="me"><i>🌱</i>Мой путь</button></div>
+  <h2>🌐 Язык</h2><div class="chips two" data-raw>${LANGS.map(([id, t]) => `<button class="${LANG === id ? 'on' : ''}" data-act="lang" data-id="${id}">${t}</button>`).join('')}</div>${LANG === 'ru' ? '' : '<p class="hint">Большие уроки и видео пока на русском, перевод готовится.</p>'}
+  <h2>Цвет</h2>${pick('theme', THEMES)}<h2>Узор</h2>${pick('pattern', [['stars', 'Звёзды'], ['net', 'Соты'], ['none', 'Без узора']])}<h2>Форма</h2>${pick('shape', [['round', 'Мягкая'], ['strict', 'Строгая']])}
   <h2>Озвучка без интернета</h2><p class="hint">Тексты уже в телефоне. Готовые записи занимают около ${AUDIO_MB} МБ, лучше качать по Wi-Fi. Уроки без записи читает голос телефона.</p>
   <div class="row"><button class="gold" id="keep" data-act="keepAll">⬇️ Скачать готовые записи</button></div>
-  <h2>Мой прогресс</h2><p class="hint">Уроки, имена и дни подряд хранятся только на этом телефоне. Код нужен, чтобы перенести их на другой телефон или сохранить копию.</p>
-  <div class="row"><button class="gold" data-act="copyProgress">📋 Скопировать мой код</button></div>
-  <textarea id="code" placeholder="Вставь сюда код прогресса" aria-label="Код прогресса" autocapitalize="off" spellcheck="false"></textarea>
-  <div class="row"><button data-act="pasteProgress">⬇️ Загрузить из кода</button></div>
-  <h2>Значок на экран айфона</h2><p class="hint">Открой сайт в Safari → «Поделиться» → «На экран „Домой“». Сначала добавь значок, потом загружай код уже внутри приложения.</p>`;
+  <h2>Значок на экран айфона</h2><p class="hint">Открой сайт в Safari → «Поделиться» → «На экран „Домой“». Сначала добавь значок, потом загружай код уже внутри приложения («Мой путь»).</p>`;
 }
 Object.assign(ACT, {
   look: id => { const [k, v] = id.split(':'); look[k] = v; localStorage.setItem('look', JSON.stringify(look)); lookPaint(); $('#more').innerHTML = moreHtml(); },
@@ -83,32 +81,18 @@ Object.assign(ACT, {
       b.textContent = '✅ Записи на телефоне';
     } catch { b.disabled = false; b.textContent = '⬇️ Продолжить скачивание'; toast('Прервалось. Нажми ещё раз, скачанное не пропадёт.', true); }
   },
-  copyProgress: () => {
-    const code = pack(readState());
-    const show = () => { $('#code').value = code; $('#code').select(); };
-    if (!navigator.clipboard) return show();
-    navigator.clipboard.writeText(code).then(() => toast('📋 Код скопирован'), show);
-  },
-  pasteProgress: () => {
-    let s;
-    try { s = unpack($('#code').value); } catch { s = null; }
-    if (!s || typeof s.done !== 'object' || typeof s.names !== 'object' || !Array.isArray(s.days)) return toast('Это не похоже на код прогресса', true);
-    const old = readState(); // объединяем, чтобы ничего не потерять
-    const names = {...s.names};
-    for (const [n, v] of Object.entries(old.names || {})) if (!names[n] || v.box > names[n].box) names[n] = v;
-    localStorage.setItem('deenState', JSON.stringify({voice: 'g1', done: {...s.done, ...old.done}, names, days: [...new Set([...s.days, ...(old.days || [])])].sort()}));
-    $('#code').value = '';
-    toast(`✅ Загружено: уроков ${Object.keys(s.done).length}, имён ${Object.keys(s.names).length}`);
-  },
 });
 
 // ---------- вкладки ----------
-const TITLES = {namaz: 'Время намаза', qibla: 'Найти киблу', iman: 'Зарядка имана', more: 'Настройки'};
+const TITLES = {namaz: 'Время намаза', zikr: 'Зикр', qibla: 'Найти киблу', iman: 'Зарядка имана', metro: 'В метро', me: 'Мой путь', more: 'Ещё'};
+let tabNow = '';
 async function showTab(name) {
-
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if (tabNow === 'iman' && name !== 'iman') imanLeave();
+  if (tabNow === 'metro' && name !== 'metro') metroQuiet();
+  tabNow = name;
+  const lit = {qibla: 'more', names: 'more', me: 'more'}[name] || name;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === lit));
   for (const k in TITLES) $('#' + k).hidden = name !== k;
-  if (name !== 'iman') $('#iman').innerHTML = ''; // видео не играет за спиной
   if (TITLES[name]) $('#title').textContent = TITLES[name];
   if (name === 'deen' || name === 'names') {
     await deenOpen();
@@ -118,21 +102,25 @@ async function showTab(name) {
   if (!dBox.hidden) deenClose();
   if (name === 'namaz') namazPage($('#namaz'));
   else if (name === 'qibla') qiblaPage($('#qibla'));
+  else if (name === 'zikr') zikrPage($('#zikr'));
+  else if (name === 'metro') await metroPage($('#metro'));
+  else if (name === 'me') mePage($('#me'));
   else if (name === 'iman') await imanPage($('#iman'));
   else $('#more').innerHTML = moreHtml();
   scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
-  const tab = e.target.closest('#tabs [data-tab]');
+  const tab = e.target.closest('button[data-tab]');
   if (tab) return showTab(tab.dataset.tab).catch(() => toast('Не открылось. Проверь интернет.', true));
   const b = e.target.closest('[data-act]');
   if (b && ACT[b.dataset.act]) Promise.resolve(ACT[b.dataset.act](b.dataset.id)).catch(() => {});
 });
-function start() {
+async function start() {
+  await langStart().catch(() => {});
   showTab('namaz');
   json('data/lessons.json').catch(() => {}); // уроки заранее, чтобы вкладка открывалась сразу
   if (!('serviceWorker' in navigator)) return;
   // вышла новая версия: страница сама обновится один раз (но не посреди звука или видео)
-  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!player.key && !$('#iman iframe')) location.reload(); }, {once: true});
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!player.key && !vPlaying() && !reading && !azan.armed && !azan.now) location.reload(); }, {once: true});
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

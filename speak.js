@@ -42,7 +42,7 @@ player.start = async function (key, steps) {
     if (typeof s === 'string') continue;
     for (const part of s.parts) for (const p of pieces(part + ' ')) {
       if (off()) return;
-      await sayPiece(p, s.voice === 'ar' ? 'ar-SA' : 'ru-RU');
+      await sayPiece(LANG === 'ru' ? p : tr(p), s.voice === 'ar' ? 'ar-SA' : LANG !== 'ru' && !/[а-яё]/i.test(tr(p)) ? SPEAK[LANG] : 'ru-RU');
     }
   }
   if (!off()) this.stop();
