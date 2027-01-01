@@ -85,3 +85,7 @@ html:not([lang=ru]) .dname1 small{display:none}
 .steps{padding-left:22px;line-height:1.55}.steps li{margin:8px 0}#wcode textarea{width:100%;height:120px;font-size:11px}
 
 #langask{position:fixed;inset:0;z-index:999;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:24px;background:linear-gradient(var(--bg1),var(--bg3))}#langask img{width:96px;border-radius:24px}#langask p{text-align:center;font-size:19px;line-height:1.6;margin:8px 0 12px}#langask button{width:100%;max-width:320px;padding:17px;font-size:20px;font-weight:700}
+
+#title{flex:1;min-width:0}#flags{display:flex;flex:none}#flags[hidden]{display:none}#flags button{background:none;border:0;padding:9px 3px;box-shadow:none}#flags svg{display:block;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px #0004}#flags .on svg{box-shadow:0 0 0 2px var(--bg1),0 0 0 4px var(--g2)}#top:has(#flags:not([hidden])) #title{font-size:21px;line-height:1.15}
+@media(max-width:350px){#top{gap:8px}#top:has(#flags:not([hidden])) #title{font-size:17px}#tabs button{min-width:0}}
+#azvoice{min-width:0;max-width:62%}

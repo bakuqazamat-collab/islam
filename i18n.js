@@ -50,4 +50,13 @@ async function langStart() {
   trNode(document.body);
   new MutationObserver(list => { for (const m of list) { if (m.type === 'characterData') trNode(m.target); else m.addedNodes.forEach(trNode); } }).observe(document.body, {childList: true, subtree: true, characterData: true});
 }
-ACT.lang = id => { localStorage.setItem('lang', id); location.reload(); };
+// Флаги рисуем сами: на Windows и части телефонов флажков-смайликов нет
+const FLAGS = {
+  ru: '<path fill="#fff" d="M0 0h60v40H0z"/><path fill="#0039a6" d="M0 13.3h60V40H0z"/><path fill="#d52b1e" d="M0 26.7h60V40H0z"/>',
+  en: '<path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" stroke-width="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/>',
+  tr: '<path fill="#e30a17" d="M0 0h60v40H0z"/><circle cx="21" cy="20" r="10" fill="#fff"/><circle cx="23.5" cy="20" r="8" fill="#e30a17"/><polygon fill="#fff" points="30.50,20.00 33.92,18.85 33.95,15.24 36.10,18.15 39.55,17.06 37.45,20.00 39.55,22.94 36.10,21.85 33.95,24.76 33.92,21.15"/>',
+  az: '<path fill="#00b5e2" d="M0 0h60v13.4H0z"/><path fill="#ef3340" d="M0 13.3h60v13.4H0z"/><path fill="#509e2f" d="M0 26.7h60V40H0z"/><circle cx="28" cy="20" r="6" fill="#fff"/><circle cx="29.8" cy="20" r="5" fill="#ef3340"/><polygon fill="#fff" points="38.40,20.00 36.44,20.80 37.26,22.76 35.30,21.94 34.50,23.90 33.70,21.94 31.74,22.76 32.56,20.80 30.60,20.00 32.56,19.20 31.74,17.24 33.70,18.06 34.50,16.10 35.30,18.06 37.26,17.24 36.44,19.20"/>',
+};
+const flagsHtml = () => `${LANGS.map(([id, t]) => `<button class="${id === LANG ? 'on' : ''}" data-act="lang" data-id="${id}" lang="${id}" aria-label="${t}" aria-pressed="${id === LANG}"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FLAGS[id]}</svg></button>`).join('')}`;
+ACT.lang = id => { localStorage.setItem('lang', id); if (id !== LANG || langAsk) location.reload(); };
+$('#flags').innerHTML = flagsHtml();

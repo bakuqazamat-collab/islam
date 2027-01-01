@@ -93,6 +93,7 @@ async function showTab(name) {
   const lit = {qibla: 'more', names: 'more', me: 'more', widgets: 'more'}[name] || name;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === lit));
   for (const k in TITLES) $('#' + k).hidden = name !== k;
+  $('#flags').hidden = name !== 'namaz';
   if (TITLES[name]) $('#title').textContent = TITLES[name];
   if (name === 'deen' || name === 'names') {
     await deenOpen();
