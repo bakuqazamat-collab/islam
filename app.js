@@ -62,7 +62,7 @@ const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stri
 const unpack = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0))));
 function moreHtml() {
   const pick = (what, list) => `<div class="chips">${list.map(([id, t, c]) => `<button class="${look[what] === id ? 'on' : ''}" data-act="look" data-id="${what}:${id}">${c ? `<span class="swatch" style="background:${c}"></span>` : ''}${t}</button>`).join('')}</div>`;
-  return `<div class="hub"><button data-tab="qibla"><i>🧭</i>Кибла</button><button data-tab="names"><i>✨</i>99 имён</button><button data-tab="me"><i>🌱</i>Мой путь</button></div>
+  return `<div class="hub"><button data-tab="qibla"><i>🧭</i>Кибла</button><button data-tab="names"><i>✨</i>99 имён</button><button data-tab="me"><i>🌱</i>Мой путь</button><button data-tab="widgets"><i>🧩</i>Виджеты</button></div>
   <h2>🌐 Язык</h2><div class="chips two" data-raw>${LANGS.map(([id, t]) => `<button class="${LANG === id ? 'on' : ''}" data-act="lang" data-id="${id}">${t}</button>`).join('')}</div>${LANG === 'ru' ? '' : '<p class="hint">Большие уроки и видео пока на русском, перевод готовится.</p>'}
   <h2>Цвет</h2>${pick('theme', THEMES)}<h2>Узор</h2>${pick('pattern', [['stars', 'Звёзды'], ['net', 'Соты'], ['none', 'Без узора']])}<h2>Форма</h2>${pick('shape', [['round', 'Мягкая'], ['strict', 'Строгая']])}
   <h2>Озвучка без интернета</h2><p class="hint">Тексты уже в телефоне. Готовые записи занимают около ${AUDIO_MB} МБ, лучше качать по Wi-Fi. Уроки без записи читает голос телефона.</p>
@@ -84,13 +84,13 @@ Object.assign(ACT, {
 });
 
 // ---------- вкладки ----------
-const TITLES = {namaz: 'Время намаза', zikr: 'Зикр', qibla: 'Найти киблу', iman: 'Зарядка имана', metro: 'В метро', me: 'Мой путь', more: 'Ещё'};
+const TITLES = {namaz: 'Время намаза', zikr: 'Зикр', qibla: 'Найти киблу', iman: 'Зарядка имана', metro: 'В метро', me: 'Мой путь', widgets: 'Виджеты', more: 'Ещё'};
 let tabNow = '';
 async function showTab(name) {
   if (tabNow === 'iman' && name !== 'iman') imanLeave();
   if (tabNow === 'metro' && name !== 'metro') metroQuiet();
   tabNow = name;
-  const lit = {qibla: 'more', names: 'more', me: 'more'}[name] || name;
+  const lit = {qibla: 'more', names: 'more', me: 'more', widgets: 'more'}[name] || name;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === lit));
   for (const k in TITLES) $('#' + k).hidden = name !== k;
   if (TITLES[name]) $('#title').textContent = TITLES[name];
@@ -104,6 +104,7 @@ async function showTab(name) {
   else if (name === 'qibla') qiblaPage($('#qibla'));
   else if (name === 'zikr') zikrPage($('#zikr'));
   else if (name === 'metro') await metroPage($('#metro'));
+  else if (name === 'widgets') await widgetsPage($('#widgets'));
   else if (name === 'me') mePage($('#me'));
   else if (name === 'iman') await imanPage($('#iman'));
   else $('#more').innerHTML = moreHtml();

@@ -129,171 +129,7 @@ function nzTimes(lat, lng, tz, date) {
     }, 300);
   }
 
-  // Код для Scriptable: виджет с временами, тап по нему открывает тасбих. Место берётся с телефона.
-  const SCRIPT = String.raw`
-const ROWS = [["fajr","Фаджр"],["sunrise","Восход"],["dhuhr","Зухр"],["asr","Аср"],["maghrib","Магриб"],["isha","Иша"]];
-const DHIKR = ["СубханАллах","Альхамдулиллях","Аллаху акбар","Астагфируллах","Ля иляха илля-Ллах","Салават"];
-const GOLD = new Color("#FFC94A"), INK = new Color("#F4F1E6"), BG = new Color("#14201B");
-const read = (k, d) => Keychain.contains(k) ? JSON.parse(Keychain.get(k)) : d;
-const save = (k, v) => Keychain.set(k, JSON.stringify(v));
-const day = new Date().toDateString();
-const T = read("nzTasbih", { n: 0, goal: 33, dhikr: 0, total: 0, day });
-if (T.day !== day) Object.assign(T, { n: 0, total: 0, day });
-
-async function widget() {
-  const here = read("nzPlace", [40.41, 49.87]); // место узнаём только в приложении: в виджете запрос может зависнуть
-  const tz = -new Date().getTimezoneOffset() / 60;
-  const now = new Date(Date.now() + tz * 36e5);
-  const nowH = now.getUTCHours() + now.getUTCMinutes() / 60;
-  const t = nzTimes(here[0], here[1], tz, now);
-  const found = ROWS.find(r => t[r[0]] > nowH);
-  const next = found || ROWS[0];
-  const hm = h => { const m = Math.round(h * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
-  const GRAY = new Color("#F4F1E6", 0.7), FAINT = new Color("#F4F1E6", 0.2);
-  const family = config.widgetFamily || "medium";
-  const w = new ListWidget();
-  w.backgroundColor = BG;
-  w.setPadding(16, 16, 16, 16);
-
-  const text = (stack, s, font, color) => { const x = stack.addText(s); x.font = font; x.textColor = color; x.lineLimit = 1; x.minimumScaleFactor = 0.6; return x; };
-  // Кольцо из 33 бусин с числом внутри
-  const ring = (stack, size) => {
-    const d = new DrawContext();
-    d.size = new Size(300, 300);
-    d.opaque = false;
-    d.respectScreenScale = true;
-    const filled = T.n === 0 ? 0 : Math.max(1, Math.floor(Math.min(1, T.n / T.goal) * 33));
-    for (let i = 0; i < 33; i++) {
-      const a = (i / 33) * 2 * Math.PI - Math.PI / 2;
-      d.setFillColor(i < filled ? GOLD : FAINT);
-      d.fillEllipse(new Rect(150 + 137 * Math.cos(a) - 11, 150 + 137 * Math.sin(a) - 11, 22, 22));
-    }
-    d.setTextAlignedCenter();
-    d.setTextColor(T.n >= T.goal ? GOLD : INK);
-    d.setFont(Font.boldRoundedSystemFont(100));
-    d.drawTextInRect(String(T.n), new Rect(0, 68, 300, 120));
-    d.setTextColor(GRAY);
-    d.setFont(Font.regularRoundedSystemFont(42));
-    d.drawTextInRect("из " + T.goal, new Rect(0, 184, 300, 60));
-    const row = stack.addStack();
-    row.addSpacer();
-    row.addImage(d.getImage()).imageSize = new Size(size, size);
-    row.addSpacer();
-  };
-  const pill = stack => {
-    const row = stack.addStack();
-    row.addSpacer();
-    const p = row.addStack();
-    p.borderColor = FAINT;
-    p.borderWidth = 1;
-    p.cornerRadius = 14;
-    p.setPadding(6, 12, 6, 12);
-    text(p, DHIKR[T.dhikr], Font.semiboldRoundedSystemFont(13), INK);
-    row.addSpacer();
-  };
-
-  if (family === "small") {
-    text(w, next[1], Font.regularRoundedSystemFont(15), GRAY);
-    text(w, hm(t[next[0]]), Font.boldRoundedSystemFont(34), GOLD);
-    w.addSpacer();
-    text(w, DHIKR[T.dhikr], Font.regularRoundedSystemFont(13), GRAY);
-    w.addSpacer(6);
-    const b = w.addStack();
-    b.backgroundColor = GOLD;
-    b.cornerRadius = 18;
-    b.setPadding(9, 0, 9, 0);
-    b.addSpacer();
-    text(b, T.n + " из " + T.goal, Font.boldRoundedSystemFont(15), BG);
-    b.addSpacer();
-  } else if (family === "large") {
-    text(w, "Дальше: " + next[1], Font.regularRoundedSystemFont(15), GRAY);
-    text(w, hm(t[next[0]]), Font.boldRoundedSystemFont(34), GOLD);
-    w.addSpacer(14);
-    for (const part of [ROWS.slice(0, 3), ROWS.slice(3)]) {
-      const line = w.addStack();
-      for (const [k, ru] of part) {
-        const cell = line.addStack();
-        cell.layoutVertically();
-        cell.size = new Size(100, 40);
-        text(cell, ru, Font.regularRoundedSystemFont(14), k === next[0] ? GOLD : GRAY);
-        text(cell, hm(t[k]), Font.boldRoundedSystemFont(16), k === next[0] ? GOLD : INK);
-      }
-      w.addSpacer(8);
-    }
-    w.addSpacer();
-    ring(w, 130);
-    w.addSpacer(8);
-    pill(w);
-  } else {
-    const main = w.addStack();
-    main.centerAlignContent();
-    const list = main.addStack();
-    list.layoutVertically();
-    list.size = new Size(140, 0);
-    for (const [k, ru] of ROWS) {
-      const on = k === next[0];
-      const line = list.addStack();
-      text(line, ru, on ? Font.boldRoundedSystemFont(14) : Font.regularRoundedSystemFont(14), on ? GOLD : INK);
-      line.addSpacer();
-      text(line, hm(t[k]), on ? Font.boldRoundedSystemFont(14) : Font.semiboldRoundedSystemFont(14), on ? GOLD : INK);
-      list.addSpacer(3);
-    }
-    main.addSpacer(12);
-    const side = main.addStack();
-    side.layoutVertically();
-    ring(side, 86);
-    side.addSpacer(8);
-    pill(side);
-  }
-  w.url = URLScheme.forRunningScript();
-  // обновить сразу после следующего намаза, но не реже раза в 15 минут
-  const wait = found ? (t[next[0]] - nowH) * 36e5 + 60000 : 15 * 60000;
-  w.refreshAfterDate = new Date(Date.now() + Math.min(wait, 15 * 60000));
-  return w;
-}
-
-async function tasbih() {
-  const table = new UITable();
-  const draw = () => {
-    table.removeAllRows();
-    const row = (text, height, size, act) => {
-      const r = new UITableRow();
-      r.height = height;
-      r.dismissOnSelect = false;
-      const c = r.addText(text);
-      c.centerAligned();
-      c.titleFont = Font.boldRoundedSystemFont(size);
-      c.titleColor = size > 40 ? GOLD : INK;
-      r.backgroundColor = BG;
-      r.onSelect = () => { act(); save("nzTasbih", T); draw(); table.reload(); };
-      table.addRow(r);
-    };
-    row(DHIKR[T.dhikr] + "  ›", 60, 22, () => { T.dhikr = (T.dhikr + 1) % DHIKR.length; T.n = 0; });
-    row((T.n >= T.goal ? "✅ " : "") + T.n + " / " + T.goal, 320, 72, () => {
-      if (T.n >= T.goal) T.n = 0;
-      T.n++; T.total++;
-    });
-    row("− 1", 60, 22, () => { if (T.n) { T.n--; T.total--; } });
-    row("↺ Сначала", 60, 22, () => { T.n = 0; });
-    row("Цель: " + T.goal + "  ›", 60, 22, () => { T.goal = T.goal === 33 ? 99 : T.goal === 99 ? 100 : 33; T.n = 0; });
-  };
-  draw();
-  await table.present(true);
-  try {
-    Location.setAccuracyToKilometer();
-    const p = await Location.current();
-    save("nzPlace", [p.latitude, p.longitude]);
-  } catch (e) {}
-}
-
-if (config.runsInWidget) Script.setWidget(await widget());
-else await tasbih();
-Script.complete();
-`;
-  function widgetCode() {
-    opt();
-    return '// Намаз и тасбих для Scriptable\nglobalThis.nzOpt = ' + JSON.stringify(globalThis.nzOpt) + ';\n' + nzTimes.toString() + '\n' + SCRIPT;
-  }
+  window.nzWidget = () => { opt(); return {opt: globalThis.nzOpt, place: S.place}; }; // для widgets.js
 
   function settingsHtml() {
     return `<h2>Настройки</h2>
@@ -301,10 +137,8 @@ Script.complete();
     <label class="nz-set">Метод расчёта<select data-nzsel="method">${METHODS.map((m, i) => `<option value="${i}"${S.method === i ? ' selected' : ''}>${m[0]}</option>`).join('')}</select></label>
     <details class="nz-adj"><summary>Подогнать под свою мечеть (± минуты)</summary>${NAMES.map(([k, ru]) => `<div class="nz-row"><span>${ru}</span><span><button data-nz="adj" data-v="${k}:-1" aria-label="${ru}: раньше">−</button> <b>${S.adj[k] || 0}</b> <button data-nz="adj" data-v="${k}:1" aria-label="${ru}: позже">+</button></span></div>`).join('')}</details>
     <div class="nz-note">Время считается по солнцу. Если в мечети другое, выбери метод или поправь минуты.</div>
-    <h2>Виджет на айфон</h2>
-    <div class="nz-note">1. Поставь из App Store бесплатное приложение Scriptable.<br>2. Нажми кнопку ниже (с телефона).<br>3. В Scriptable нажми «+», вставь код, назови «Намаз».<br>4. Удержи палец на экране телефона → «+» → Scriptable → маленький виджет → удержи его → «Изменить виджет» → Script: Намаз.<br>Один раз запусти скрипт кнопкой ▶ и разреши геолокацию. Нажатие на виджет открывает тасбих.</div>
-    <div class="nz-bar"><button data-nz="widget">📋 Скопировать код виджета</button></div>
-    <div id="nzcode"></div>`;
+    <h2>Виджеты на айфон</h2>
+    <div class="nz-bar"><button data-tab="widgets">🧩 Посмотреть и поставить</button></div>`;
   }
 
   function draw() {
@@ -320,16 +154,6 @@ Script.complete();
     if (what === 'pick') { S.place = (el.dataset.from === 'list' ? CITIES : found)[+v].p; picking = false; drawAll(); return scrollTo(0, 0); }
     if (what === 'adj') { const [k, d] = v.split(':'); S.adj[k] = Math.max(-60, Math.min(60, (S.adj[k] || 0) + +d)); drawAll(); root.querySelector('.nz-adj').open = true; return; }
     if (what === 'here') { toast('Определяю место…'); return window.nzLocate().then(() => { picking = false; draw(); toast('📍 ' + S.place[0]); }, () => {}); }
-    if (what === 'widget') {
-      const code = widgetCode();
-      const show = () => { // если скопировать нельзя, показываем код, чтобы выделить руками
-        const box = root.querySelector('#nzcode');
-        box.innerHTML = '<textarea readonly></textarea>';
-        box.firstChild.value = code; box.firstChild.select();
-      };
-      if (!navigator.clipboard) return show();
-      navigator.clipboard.writeText(code).then(() => toast('📋 Код виджета скопирован'), show);
-    }
   }
 
   function change(e) {
