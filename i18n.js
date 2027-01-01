@@ -2,14 +2,25 @@
 // Языки. Программа написана по-русски, а здесь готовый текст на экране заменяется по словарю (lang.txt, names-lang.txt).
 // В строках словаря {0}, {1} — места для чисел и слов. Чего нет в словаре, остаётся по-русски. data-raw не трогаем.
 const LANGS = [['ru', 'Русский'], ['en', 'English'], ['tr', 'Türkçe'], ['az', 'Azərbaycan']], SPEAK = {ru: 'ru-RU', en: 'en-US', tr: 'tr-TR', az: 'az-AZ'};
+let langAsk = false; // первый вход: спросить язык
 const LANG = (() => {
   const saved = localStorage.getItem('lang');
   if (LANGS.some(l => l[0] === saved)) return saved;
   if (localStorage.getItem('deenState') || localStorage.getItem('nzSet2')) return 'ru'; // приложением уже пользовались
+  langAsk = true;
   const code = (navigator.language || 'ru').slice(0, 2);
   return LANGS.some(l => l[0] === code) ? code : 'en';
 })();
 document.documentElement.lang = LANG;
+document.title = {ru: 'Ислам', tr: 'İslam', az: 'İslam'}[LANG] || 'Islam';
+document.querySelector('meta[name=apple-mobile-web-app-title]').content = document.title; // имя значка на экране
+function langFirst() { // выше всех тот язык, на котором сам телефон
+  if (!langAsk) return;
+  const box = document.createElement('div');
+  box.id = 'langask'; box.dataset.raw = ''; box.setAttribute('role', 'dialog');
+  box.innerHTML = `<img src="icon-192.png" alt=""><p>Choose your language<br>Dilinizi seçin<br>Выберите язык</p>${[...LANGS].sort((a, b) => (b[0] === LANG) - (a[0] === LANG)).map(([id, t]) => `<button class="${id === LANG ? 'gold' : ''}" data-act="lang" data-id="${id}">${t}</button>`).join('')}`;
+  document.body.append(box);
+}
 const words = {map: {}, rules: [], cache: new Map()};
 function tr(text) {
   const s = text.trim().replace(/\s+/g, ' ');

@@ -117,6 +117,7 @@ document.addEventListener('click', e => {
   if (b && ACT[b.dataset.act]) Promise.resolve(ACT[b.dataset.act](b.dataset.id)).catch(() => {});
 });
 async function start() {
+  langFirst();
   await langStart().catch(() => {});
   showTab('namaz');
   setTimeout(tenMore, 3000); // не мешаем открытию
