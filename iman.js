@@ -31,6 +31,7 @@ function imanVideo(play) {
   const from = ih.now.t > 5 && ih.now.t < v.s - 10 ? ih.now.t : 0;
   $('#ivid').innerHTML = `${ih.app ? '' : `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?playsinline=1&rel=0&enablejsapi=1&start=${from}&autoplay=${play ? 1 : 0}" title="${esc(v.t)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}
     <div class="vt"><h2 data-raw>${esc(v.t)}</h2>${starBtn(v.id)}</div><p class="hint">${esc(v.c)} · ${Math.ceil(v.s / 60)} мин</p>
+    ${v.q ? `<div class="think"><b>🤔 Подумай, пока смотришь</b><p data-raw>${esc(v.q)}</p></div>` : ''}
     <div class="row"><button class="gold" data-act="imanGo">🔋 Новое видео</button><a class="btn" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">Открыть в YouTube</a></div>`;
   const f = vFrame(); if (f) f.onload = () => vSend({event: 'listening', id: 1, channel: 'widget'});
 }

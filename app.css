@@ -78,3 +78,5 @@ html:not([lang=ru]) .dname1 small{display:none}
 #deen .dpaper h2{color:inherit}
 .zpick{display:grid;grid-template-columns:repeat(5,1fr);overflow:visible}.zpick button{height:48px}.zs{height:210px}
 .ztap b{display:block;font-size:17px;line-height:1.35}.ztap q{display:block;quotes:none;margin:4px 0 6px;font-size:14.5px;line-height:1.35;color:var(--dim)}.zs{height:180px}
+
+.think{border:1px solid var(--line);border-left:4px solid var(--g2);border-radius:14px;padding:12px 14px;margin:12px 0}.think b{font-size:14.5px;color:var(--g2)}.think p{margin:6px 0 0;font-size:18px;line-height:1.5}
