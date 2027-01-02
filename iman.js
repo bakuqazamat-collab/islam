@@ -23,14 +23,15 @@ async function imanPage(el) {
   imanVideo(false); imanLower();
 }
 const vFind = id => imanList.find(v => v.id === id);
+const imanMine = () => imanList.filter(v => v.l === LANG); // новые видео только на языке приложения
 const starBtn = id => { const on = ih.list.find(v => v.id === id)?.fav; return `<button class="star${on ? ' on' : ''}" data-act="imanFav" data-id="${id}" aria-label="В избранное" aria-pressed="${!!on}">${on ? '⭐' : '☆'}</button>`; };
 function imanVideo(play) {
-  const v = ih.now && vFind(ih.now.id);
+  const v = ih.now && imanMine().find(x => x.id === ih.now.id); // сменил язык: прежнее видео остаётся в истории
   vid.state = -1;
   if (!v) { $('#ivid').innerHTML = '<button class="charge" data-act="imanGo"><i>🔋</i><b>Зарядить иман</b><span>Нажми, и я подберу видео</span></button>'; return; }
   const from = ih.now.t > 5 && ih.now.t < v.s - 10 ? ih.now.t : 0;
   $('#ivid').innerHTML = `${ih.app ? '' : `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?playsinline=1&rel=0&enablejsapi=1&start=${from}&autoplay=${play ? 1 : 0}" title="${esc(v.t)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}
-    <div class="vt"><h2 data-raw>${esc(v.t)}</h2>${starBtn(v.id)}</div><p class="hint">${esc(v.c)} · ${Math.ceil(v.s / 60)} мин</p>
+    <div class="vt"><h2 data-raw>${esc(v.t)}</h2>${starBtn(v.id)}</div><p class="hint"><span data-raw>${esc(v.c)}</span><span> · ${Math.ceil(v.s / 60)} мин</span></p>
     ${v.q ? `<div class="think"><b>🤔 Подумай, пока смотришь</b><p data-raw>${esc(v.q)}</p></div>` : ''}
     <div class="row"><button class="gold" data-act="imanGo">🔋 Новое видео</button><a class="btn" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">Открыть в YouTube</a></div>`;
   const f = vFrame(); if (f) f.onload = () => vSend({event: 'listening', id: 1, channel: 'widget'});
@@ -39,10 +40,11 @@ function imanLower() {
   const list = ih.list.filter(v => vFind(v.id) && (!imanStar || v.fav));
   $('#ilist').innerHTML = `<div class="chips">${[5, 10, 15].map(m => `<button class="${imanMax === m ? 'on' : ''}" data-act="imanMax" data-id="${m}">до ${m} мин</button>`).join('')}</div>
   <h2>🕘 История</h2><div class="chips"><button class="${imanStar ? '' : 'on'}" data-act="imanTab" data-id="">Все видео</button><button class="${imanStar ? 'on' : ''}" data-act="imanTab" data-id="1">⭐ Избранное</button></div>
-  <div class="hist">${list.map(x => { const v = vFind(x.id); return `<div><button data-act="imanPlay" data-id="${v.id}"><b data-raw>${esc(v.t)}</b><small>${esc(v.c)} · ${Math.ceil(v.s / 60)} мин${x.at ? ' · ' + new Date(x.at).toLocaleDateString('ru-RU') : ''}</small></button>${starBtn(v.id)}</div>`; }).join('') || `<p class="hint">${imanStar ? 'Нажми ☆ у видео, и оно останется здесь.' : 'Здесь появятся видео, которые ты смотрел.'}</p>`}</div>
+  <div class="hist">${list.map(x => { const v = vFind(x.id); return `<div><button data-act="imanPlay" data-id="${v.id}"><b data-raw>${esc(v.t)}</b><small><span data-raw>${esc(v.c)}</span><span> · ${Math.ceil(v.s / 60)} мин</span>${x.at ? ` · ${new Date(x.at).toLocaleDateString(LANG)}` : ''}</small></button>${starBtn(v.id)}</div>`; }).join('') || `<p class="hint">${imanStar ? 'Нажми ☆ у видео, и оно останется здесь.' : 'Здесь появятся видео, которые ты смотрел.'}</p>`}</div>
   <h2>С погашенным экраном</h2><label class="sw"><span>У меня YouTube Premium</span><input type="checkbox" id="ytapp"${ih.app ? ' checked' : ''}></label>
   <p class="hint">${ih.app ? 'Видео сразу открывается в приложении YouTube. С Premium звук там идёт и при погашенном экране.' : 'YouTube внутри других приложений при блокировке останавливает видео сам. Включи, если у тебя Premium: видео будет открываться в приложении YouTube.'}</p>
   <div class="row"><button data-act="listenDark">🎧 Урок без Premium, экран можно гасить</button></div>
+  <p class="hint">Здесь только проверенные суннитские источники.</p>
   <p class="hint">Для видео нужен интернет. Видео принадлежат своим авторам на YouTube.</p>`;
 }
 function imanStart(id) {
@@ -61,9 +63,9 @@ Object.assign(ACT, {
   imanPlay: imanStart,
   imanFav: id => { const v = ih.list.find(x => x.id === id); v.fav = !v.fav; ihSave(); document.querySelectorAll(`.star[data-id="${id}"]`).forEach(b => { b.outerHTML = starBtn(id); }); },
   imanGo: () => {
-    const fit = imanList.filter(v => v.s <= imanMax * 60);
+    const fit = imanMine().filter(v => v.s <= imanMax * 60);
     let left = fit.filter(v => !ih.seen.includes(v.id));
-    if (!left.length) { ih.seen = ih.now ? [ih.now.id] : []; left = fit.filter(v => !ih.seen.includes(v.id)); } // круг пройден
+    if (!left.length) { ih.seen = ih.seen.filter(id => id === ih.now?.id || !fit.some(v => v.id === id)); left = fit.filter(v => !ih.seen.includes(v.id)); } // круг пройден
     imanStart(left[Math.floor(Math.random() * left.length)].id);
   },
 });

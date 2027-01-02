@@ -67,8 +67,9 @@ function fakeScriptable(family, kind) {
   }};
 }
 async function widgetDraw(box, code, family, kind) {
-  const {out, api} = fakeScriptable(family, kind), old = globalThis.nzOpt;
-  await new (async () => {}).constructor(...Object.keys(api), code)(...Object.values(api));
+  const {out, api} = fakeScriptable(family, kind), old = globalThis.nzOpt, part = re => JSON.parse(re.exec(code)[1]);
+  globalThis.nzOpt = part(/^globalThis\.nzOpt = (.*);$/m);
+  await widgetRun(api, part(/^const D = (.*);$/m)); // тот же widget-code.txt, обёрнутый сборщиком: eval на сайте запрещён
   globalThis.nzOpt = old;
   box.replaceChildren(out.w.e);
   // айфон уменьшает текст, который не влез: делаем так же
